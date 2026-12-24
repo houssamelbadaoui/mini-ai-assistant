@@ -1,8 +1,11 @@
+import Sidebar from "./components/layout/Sidebar";
+import ChatArea from "./components/chat/ChatArea";
+
 function App() {
   return (
-    <div>
-      <h1>Mini AI Assistant</h1>
-      <p>My first React application</p>
+    <div className="flex h-svh overflow-hidden bg-zinc-950">
+      <Sidebar />
+      <ChatArea />
     </div>
   );
 }
