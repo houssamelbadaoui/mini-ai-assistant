@@ -4,6 +4,7 @@ import httpx
 from fastapi import FastAPI
 from pydantic import BaseModel, Field
 from dotenv import load_dotenv
+from fastapi.middleware.cors import CORSMiddleware
 
 load_dotenv()
 
@@ -11,6 +12,13 @@ OLLAMA_URL = os.getenv("OLLAMA_BASE_URL")
 OLLAMA_MODEL = os.getenv("OLLAMA_MODEL")
 
 app = FastAPI(title="Mini AI Assistant API")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 class ChatRequest(BaseModel):
     message: str = Field(min_length=1, max_length=4000)
@@ -23,6 +31,7 @@ async def health_check():
 @app.post("/api/chat")
 async def chat(request: ChatRequest):
     playload = {
+
         "model": OLLAMA_MODEL,
         "messages": [
             {
