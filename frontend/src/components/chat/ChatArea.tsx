@@ -21,23 +21,42 @@ function ChatArea({ messages, setMessages }: ChatAreaProps) {
       content: message,
     };
 
-    setMessages((currentMessages) => [...currentMessages, userMessage]);
+    const assistantMessageId = crypto.randomUUID();
+
+    const assitantMessage: chatMessage = {
+      id: assistantMessageId,
+      role: "assistant",
+      content: "",
+    };
+
+    setMessages((currentMessages) => [
+      ...currentMessages,
+      userMessage,
+      assitantMessage,
+    ]);
 
     setError(null);
     setIsLoading(true);
 
     try {
-      const data = await sendMessage(message);
-
-      const assistantMessage: chatMessage = {
-        id: crypto.randomUUID(),
-        role: "assistant",
-        content: data.reply,
-      };
-
-      setMessages((currentMessages) => [...currentMessages, assistantMessage]);
+      await sendMessage(message, (chunk) => {
+        setMessages((currentMessages) =>
+          currentMessages.map((msg) =>
+            msg.id === assistantMessageId
+              ? {
+                  ...msg,
+                  content: msg.content + chunk,
+                }
+              : msg,
+          ),
+        );
+      });
     } catch (error) {
       console.error(error);
+
+      setMessages((currentMessages) =>
+        currentMessages.filter((msg) => msg.id !== assistantMessageId),
+      );
 
       setError(
         error instanceof Error ? error.message : "Something went wrong.",
@@ -65,7 +84,7 @@ function ChatArea({ messages, setMessages }: ChatAreaProps) {
 
         {isLoading && (
           <p className="px-6 pb-4 text-sm text-zinc-400">
-            Assistant is thinking...
+            Assistant is responding...
           </p>
         )}
 
