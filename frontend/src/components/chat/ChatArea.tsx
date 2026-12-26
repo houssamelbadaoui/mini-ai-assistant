@@ -1,12 +1,16 @@
 import type { chatMessage } from "@/types/chat";
 import MessageList from "./MessageList";
-import { useState } from "react";
+import React, { useState } from "react";
 
 import { sendMessage } from "@/services/chatService";
 import ChatInput from "./ChatInput";
 
-function ChatArea() {
-  const [messages, setMessages] = useState<chatMessage[]>([]);
+interface ChatAreaProps {
+  messages: chatMessage[];
+  setMessages: React.Dispatch<React.SetStateAction<chatMessage[]>>;
+}
+
+function ChatArea({ messages, setMessages }: ChatAreaProps) {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
